@@ -1,10 +1,10 @@
-import UserHome from "./UserHome"
+import SellerOrders from "./SellerOrders"
 
 function Dashboard() {
   return (
     <div>
-      <h1>DASHBOARD TEST</h1>
-      <UserHome />
+      <h2>SELLER DASHBOARD</h2>
+      <SellerOrders />
     </div>
   )
 }
