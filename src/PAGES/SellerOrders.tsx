@@ -1,68 +1,61 @@
-import { useEffect, useState } from "react"
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore"
-import { db } from "../firebase"
+import { useState } from "react"
+import { addDoc, collection } from "firebase/firestore"
+import { db, auth } from "../firebase"
 
-type Order = {
-  id: string
-  items: any[]
-  status: string
+type Props = {
+  productId: string
 }
 
-function SellerOrders() {
-  const [orders, setOrders] = useState<Order[]>([])
+function ProductRating({ productId }: Props) {
+  const [stars, setStars] = useState(5)
+  const [comment, setComment] = useState("")
 
-  const updateStatus = async (orderId: string, status: string) => {
-    await updateDoc(doc(db, "orders", orderId), {
-      status,
-    })
-    alert("Order status updated")
-  }
-
-  useEffect(() => {
-    const loadOrders = async () => {
-      const snapshot = await getDocs(collection(db, "orders"))
-      const data = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...(docItem.data() as any),
-      }))
-      setOrders(data)
+  const submitRating = async () => {
+    if (!auth.currentUser) {
+      alert("Please login to rate")
+      return
     }
 
-    loadOrders()
-  }, [])
+    await addDoc(collection(db, "ratings"), {
+      productId,
+      userId: auth.currentUser.uid,
+      stars,
+      comment,
+      createdAt: new Date(),
+    })
+
+    alert("Rating submitted")
+    setComment("")
+  }
 
   return (
-    <div>
-      <h2>Seller Orders</h2>
+    <div style={{ border: "1px solid #ccc", padding: 10 }}>
+      <h4>Rate this product</h4>
 
-      {orders.length === 0 && <p>No orders yet</p>}
+      <select
+        value={stars}
+        onChange={(e) => setStars(Number(e.target.value))}
+      >
+        <option value={5}>⭐⭐⭐⭐⭐</option>
+        <option value={4}>⭐⭐⭐⭐</option>
+        <option value={3}>⭐⭐⭐</option>
+        <option value={2}>⭐⭐</option>
+        <option value={1}>⭐</option>
+      </select>
 
-      {orders.map((order) => (
-        <div
-          key={order.id}
-          style={{ border: "1px solid gray", margin: 10, padding: 10 }}
-        >
-          <p>Status: {order.status}</p>
+      <br /><br />
 
-          <button onClick={() => updateStatus(order.id, "packed")}>
-            Mark Packed
-          </button>
+      <textarea
+        placeholder="Write your review"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
 
-          <button onClick={() => updateStatus(order.id, "ready")}>
-            Mark Ready
-          </button>
+      <br /><br />
 
-          <hr />
-
-          {order.items.map((item, index) => (
-            <p key={index}>
-              {item.name} × {item.quantity}
-            </p>
-          ))}
-        </div>
-      ))}
+      <button onClick={submitRating}>Submit Rating</button>
     </div>
   )
 }
 
-export default SellerOrders
+export default ProductRating

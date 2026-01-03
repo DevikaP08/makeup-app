@@ -1,10 +1,10 @@
-import SellerOrders from "./SellerOrders"
+import UserHome from "./UserHome"
 
 function Dashboard() {
   return (
-    <div>
-      <h2>SELLER DASHBOARD</h2>
-      <SellerOrders />
+    <div style={{ padding: 20 }}>
+      <h2>USER DASHBOARD</h2>
+      <UserHome />
     </div>
   )
 }

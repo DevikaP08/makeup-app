@@ -1,21 +1,41 @@
-import { Product } from "../types/Product"
+import { useEffect, useState } from "react"
+import { collection, getDocs } from "firebase/firestore"
+import { db } from "../firebase"
 
-interface Props {
-  onAddToCart: (product: Product) => void
+type Product = {
+  id: string
+  name: string
+  price: number
+  category: string
 }
 
-const ProductList = ({ onAddToCart }: Props) => {
-  const dummyProducts: Product[] = [
-    { id: "1", name: "Face Cream", price: 299, category: "skincare" },
-    { id: "2", name: "Lipstick", price: 499, category: "makeup" },
-  ]
+function ProductList({ onAddToCart }: { onAddToCart: (p: Product) => void }) {
+  const [products, setProducts] = useState<Product[]>([])
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      const snapshot = await getDocs(collection(db, "products"))
+      const data = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as any),
+      }))
+      setProducts(data)
+    }
+
+    loadProducts()
+  }, [])
 
   return (
     <div>
-      {dummyProducts.map((product) => (
-        <div key={product.id}>
-          <p>{product.name}</p>
-          <button onClick={() => onAddToCart(product)}>
+      <h4>PRODUCT LIST</h4>
+
+      {products.map((p) => (
+        <div key={p.id} style={{ border: "1px solid gray", margin: 10, padding: 10 }}>
+          <p><b>{p.name}</b></p>
+          <p>₹{p.price}</p>
+          <p>{p.category}</p>
+
+          <button onClick={() => onAddToCart(p)}>
             Add to Cart
           </button>
         </div>

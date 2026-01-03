@@ -1,19 +1,28 @@
 import { useState } from "react"
 import { createUserWithEmailAndPassword } from "firebase/auth"
-import { auth } from "../firebase"
+import { setDoc, doc } from "firebase/firestore"
+import { auth, db } from "../firebase"
 
 function Signup() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [message, setMessage] = useState("")
+  const [role, setRole] = useState("user")
 
   const handleSignup = async () => {
-    try {
-      await createUserWithEmailAndPassword(auth, email, password)
-      window.location.href = "/dashboard"
-    } catch (error: any) {
-      setMessage(error.message)
-    }
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    )
+
+    // 🔴 THIS LINE CREATES users COLLECTION
+    await setDoc(doc(db, "users", result.user.uid), {
+      email,
+      role,
+    })
+
+    alert("Signup successful")
+    window.location.href = "/#/"
   }
 
   return (
@@ -21,7 +30,6 @@ function Signup() {
       <h2>Signup</h2>
 
       <input
-        type="email"
         placeholder="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -30,17 +38,23 @@ function Signup() {
       <br /><br />
 
       <input
-        type="password"
         placeholder="Password"
+        type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
 
       <br /><br />
 
-      <button onClick={handleSignup}>Create Account</button>
+      <select value={role} onChange={(e) => setRole(e.target.value)}>
+        <option value="user">User</option>
+        <option value="seller">Seller</option>
+        <option value="delivery">Delivery</option>
+      </select>
 
-      <p>{message}</p>
+      <br /><br />
+
+      <button onClick={handleSignup}>Signup</button>
     </div>
   )
 }
