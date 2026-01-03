@@ -1,43 +1,23 @@
-import { useEffect, useState } from "react"
-import { collection, getDocs } from "firebase/firestore"
-import { db } from "../firebase"
+import { Product } from "../types/Product"
 
-interface Product {
-  id: string
-  name: string
-  price: number
-  category: string
+interface Props {
+  onAddToCart: (product: Product) => void
 }
 
-const ProductList = () => {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const loadProducts = async () => {
-      const snapshot = await getDocs(collection(db, "products"))
-
-      const data = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<Product, "id">),
-      }))
-
-      setProducts(data)
-      setLoading(false)
-    }
-
-    loadProducts()
-  }, [])
-
-  if (loading) return <p>Loading products...</p>
+const ProductList = ({ onAddToCart }: Props) => {
+  const dummyProducts: Product[] = [
+    { id: "1", name: "Face Cream", price: 299, category: "skincare" },
+    { id: "2", name: "Lipstick", price: 499, category: "makeup" },
+  ]
 
   return (
     <div>
-      {products.map((product) => (
-        <div key={product.id} style={{ border: "1px solid gray", margin: "10px", padding: "10px" }}>
-          <h4>{product.name}</h4>
-          <p>₹{product.price}</p>
-          <p>{product.category}</p>
+      {dummyProducts.map((product) => (
+        <div key={product.id}>
+          <p>{product.name}</p>
+          <button onClick={() => onAddToCart(product)}>
+            Add to Cart
+          </button>
         </div>
       ))}
     </div>

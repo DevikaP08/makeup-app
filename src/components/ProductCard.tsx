@@ -1,17 +1,33 @@
+import { useEffect, useState } from "react"
+import { collection, getDocs } from "firebase/firestore"
+import { db } from "../firebase"
 import { Product } from "../types/Product"
+import ProductCard from "./ProductCard"
 
 interface Props {
-  product: Product
+  onAddToCart: (product: Product) => void
 }
 
-const ProductCard = ({ product }: Props) => {
+const ProductList = ({ onAddToCart }: Props) => {
+  const [products, setProducts] = useState<Product[]>([])
+
+  useEffect(() => {
+    const load = async () => {
+      const snap = await getDocs(collection(db, "products"))
+      setProducts(
+        snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))
+      )
+    }
+    load()
+  }, [])
+
   return (
-    <div style={{ border: "1px solid gray", padding: "10px", marginBottom: "10px" }}>
-      <h3>{product.name}</h3>
-      <p>Price: ₹{product.price}</p>
-      <p>Category: {product.category}</p>
-    </div>
+    <>
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} onAddToCart={onAddToCart} />
+      ))}
+    </>
   )
 }
 
-export default ProductCard
+export default ProductList
